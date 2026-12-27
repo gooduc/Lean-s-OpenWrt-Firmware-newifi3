@@ -8,19 +8,13 @@
 # Blog: https://p3terx.com
 #=============================================================
 
-# Uncomment a feed source
-sed -i 's/^#\(.*helloworld\)/\1/' feeds.conf.default
-
-# Add a feed source
-#sed -i '$a src-git lienol https://github.com/Lienol/openwrt-package' feeds.conf.default
-
-
-sed -i '$a src-git passwall https://github.com/xiaorouji/openwrt-passwall' feeds.conf.default
-
-sed -i '$a src-git helloworld https://github.com/fw876/helloworld' feeds.conf.default
+# 统一使用 fw876/helloworld
+# 先清理 lede 自带的注释/重复 helloworld 行，再只追加一条
+sed -i '/helloworld/d' feeds.conf.default
+echo "src-git helloworld https://github.com/fw876/helloworld.git" >> feeds.conf.default
 
 # add kenzo 源
 sed -i '$a src-git kenzo https://github.com/kenzok8/openwrt-packages' feeds.conf.default
 
 # add openclash
-git clone https://github.com/vernesong/OpenClash.git package/OpenClash
+[ -d package/OpenClash ] || git clone --depth=1 https://github.com/vernesong/OpenClash.git package/OpenClash
