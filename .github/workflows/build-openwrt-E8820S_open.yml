@@ -135,7 +135,8 @@ jobs:
       run: |
         cd openwrt/bin/targets/*/*
         rm -rf packages
-        # 仅分发可刷机的 squashfs 固件，避免误用 initramfs 镜像
+        # 仅移除无法直接刷机的 initramfs 镜像；
+        # 保留 *-squashfs-factory.bin（Breed「SDK 公版」刷机）与 *-squashfs-sysupgrade.bin（OpenWrt 系统内升级）
         rm -f *-initramfs-kernel.bin
         echo "FIRMWARE=$PWD" >> "$GITHUB_ENV"
         echo "status=success" >> "$GITHUB_OUTPUT"
@@ -156,7 +157,11 @@ jobs:
       if: env.UPLOAD_RELEASE == 'true' && steps.organize.outputs.status == 'success' && !cancelled()
       run: |
         echo "release_tag=E8820S-open-$(date +"%Y.%m.%d-%H%M")" >> "$GITHUB_OUTPUT"
-        printf 'Build OpenWrt E8820S_open OpenWrt firmware built by GitHub Actions on %s\n' "$(date +"%Y-%m-%d %H:%M %Z")" > release.txt
+        echo 'ZTE E8820S 刷机说明：' > release.txt
+        echo '1. 本 Release 提供 *-squashfs-factory.bin（Breed 刷机）与 *-squashfs-sysupgrade.bin（OpenWrt 系统内升级）。' >> release.txt
+        echo '2. Breed 固件更新页：闪存布局必须选「SDK 公版」(512k u-boot / 512k u-boot-env / 256k factory / 4096k kernel / -(ubi))，不要选 HC5962。' >> release.txt
+        echo '3. 从原厂/HC5962 布局切换到 SDK 公版前，先在 Breed 备份并导出标准格式 EEPROM，刷完固件后再刷回该 EEPROM，否则无线校准数据会丢失。' >> release.txt
+        echo '4. *-squashfs-sysupgrade.bin 仅用于在已运行的 OpenWrt 系统内升级（LuCI / sysupgrade 命令），不可用于 Breed 刷机。' >> release.txt
         echo "status=success" >> "$GITHUB_OUTPUT"
 
     - name: Upload firmware to release
