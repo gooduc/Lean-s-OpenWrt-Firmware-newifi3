@@ -8,7 +8,7 @@
 # Blog: https://p3terx.com
 #=============================================================
 
-# 统一使用 fw876/helloworld
+# FIX: 过期的 xiaorouji/openwrt-passwall 已 404，统一使用 fw876/helloworld
 # 先清理 lede 自带的注释/重复 helloworld 行，再只追加一条
 sed -i '/helloworld/d' feeds.conf.default
 echo "src-git helloworld https://github.com/fw876/helloworld.git" >> feeds.conf.default
